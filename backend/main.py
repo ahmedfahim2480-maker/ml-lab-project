@@ -1,4 +1,5 @@
 import json
+import os
 from typing import List
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -11,10 +12,15 @@ from backend.ml_pipeline import (
     train_and_evaluate,
 )
 
+is_production = os.getenv("VERCEL") == "1"
+
 app = FastAPI(
     title="ML Lab Project API",
     description="FastAPI backend for CSV inspection, preprocessing, ML training, Joblib export, and test prediction.",
     version="1.0.0",
+    docs_url=None if is_production else "/api/docs",
+    redoc_url=None if is_production else "/api/redoc",
+    openapi_url=None if is_production else "/api/openapi.json",
 )
 
 app.add_middleware(

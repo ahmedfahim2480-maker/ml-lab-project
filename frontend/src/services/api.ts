@@ -1,5 +1,11 @@
 import type { DatasetOverview, PredictResponse, TaskType, TrainResponse } from "../types/ml";
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
+
+function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
 async function handleApiResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let message = `Request failed with status ${res.status}`;
@@ -19,7 +25,7 @@ async function handleApiResponse<T>(res: Response): Promise<T> {
 export async function inspectDatasetFile(file: File): Promise<DatasetOverview> {
   const formData = new FormData();
   formData.append("file", file);
-  const res = await fetch("/api/inspect", {
+  const res = await fetch(apiUrl("/api/inspect"), {
     method: "POST",
     body: formData,
   });
@@ -50,7 +56,7 @@ export async function trainModelsRequest(config: TrainConfig): Promise<TrainResp
   formData.append("remove_duplicates", String(config.removeDuplicates));
   formData.append("scale_features", String(config.scaleFeatures));
 
-  const res = await fetch("/api/train", {
+  const res = await fetch(apiUrl("/api/train"), {
     method: "POST",
     body: formData,
   });
@@ -65,7 +71,7 @@ export async function predictTestDatasetRequest(
   formData.append("test_file", testFile);
   formData.append("model_file", modelBlob, "best_model.joblib");
 
-  const res = await fetch("/api/predict", {
+  const res = await fetch(apiUrl("/api/predict"), {
     method: "POST",
     body: formData,
   });
